@@ -1,0 +1,111 @@
+:root,
+[data-theme='sage'] {
+  --bg: #f6f7f4;
+  --surface: #ffffff;
+  --surface-alt: #f0f2ed;
+  --border: #e2e6dc;
+  --text: #1c241e;
+  --text-muted: #5c685f;
+  --accent: #2d6a4f;
+  --accent-soft: #e6f2ec;
+  --online: #16a34a;
+  --stale: #d97706;
+  --offline: #64748b;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --warn-soft: #fffbeb;
+  --shadow: 0 1px 2px rgba(20, 30, 22, 0.05);
+}
+
+[data-theme='katsuyu'] {
+  --bg: #f3f7fb;
+  --surface: #ffffff;
+  --surface-alt: #eaf1f8;
+  --border: #dce6f2;
+  --text: #0f172a;
+  --text-muted: #52637a;
+  --accent: #0284c7;
+  --accent-soft: #e0f2fe;
+  --online: #16a34a;
+  --stale: #d97706;
+  --offline: #64748b;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --warn-soft: #fffbeb;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme='konoha'] {
+  --bg: #0f1419;
+  --surface: #171e26;
+  --surface-alt: #1e2732;
+  --border: #283442;
+  --text: #e6edf3;
+  --text-muted: #8b9bb0;
+  --accent: #34d399;
+  --accent-soft: rgba(52, 211, 153, 0.14);
+  --online: #34d399;
+  --stale: #fbbf24;
+  --offline: #64748b;
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --warn-soft: rgba(251, 191, 36, 0.12);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme='anbu'] {
+  --bg: #121214;
+  --surface: #1b1b1f;
+  --surface-alt: #242429;
+  --border: #2f2f37;
+  --text: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --accent: #a78bfa;
+  --accent-soft: rgba(167, 139, 250, 0.15);
+  --online: #4ade80;
+  --stale: #facc15;
+  --offline: #71717a;
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --warn-soft: rgba(250, 204, 21, 0.12);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pulse-dot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.live-dot {
+  animation: pulse-dot 2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}
