@@ -3,7 +3,7 @@
 **Nama produk:** Tsunade PC Health Watcher · **Client:** Tonton · **Server:** Tsunade
 **Status:** rencana siap eksekusi. Belum ada kode.
 **Pemilik:** Jojo Jontoru · **Backend:** Rasena · **Frontend:** Raisha
-**Dokumen:** [Rencana induk](PLAN.md) · [Spesifikasi backend](docs/backend-spec.md) · [Spesifikasi frontend](docs/frontend-spec.md)
+**Dokumen:** [Spesifikasi backend](backend-spec.md) · [Spesifikasi frontend](frontend-spec.md)
 
 ---
 
@@ -252,7 +252,7 @@ export_jobs(id, params_json, state, path, created_at, expires_at)
 schema_meta(key PRIMARY KEY, value)
 ```
 
-Detail lengkap, index, dan query rollup ada di [spesifikasi backend](docs/backend-spec.md).
+Detail lengkap, index, dan query rollup ada di [spesifikasi backend](backend-spec.md).
 
 ### 5.3 Retensi
 
@@ -377,7 +377,7 @@ Status device: **online** bila `now − last_seen ≤ max(3×interval, 45 dtk)`,
 
 **State wajib:** skeleton saat loading, kosong dengan CTA "Buat token", offline dengan metrik diredupkan + label "terakhir 12:41", gap sebagai garis putus, error koneksi dengan data terakhir tetap tampil, backfill dengan progress.
 
-Detail lengkap + wireframe ASCII ada di [spesifikasi frontend](docs/frontend-spec.md).
+Detail lengkap + wireframe ASCII ada di [spesifikasi frontend](frontend-spec.md).
 
 ---
 
