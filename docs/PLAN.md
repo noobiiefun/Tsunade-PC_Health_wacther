@@ -1,6 +1,6 @@
 # Tsunade PC Health Watcher — Rencana Induk (v2)
 
-**Nama produk:** Tsunade PC Health Watcher · **Client:** Tonton · **Server:** Tsunade
+**Nama produk:** Tsunade PC Health Watcher · **Client:** Katsuyu · **Server:** Tsunade
 **Status:** rencana siap eksekusi. Belum ada kode.
 **Pemilik:** Jojo Jontoru · **Backend:** Rasena · **Frontend:** Raisha
 **Dokumen:** [Spesifikasi backend](backend-spec.md) · [Spesifikasi frontend](frontend-spec.md)
@@ -40,7 +40,7 @@ Satu program kecil dipasang di setiap PC. Program itu mencatat kondisi PC (CPU, 
 
 ```
  ┌──────────── PC 1 ────────────┐        ┌──────────── PC N ────────────┐
- │ Tonton (Windows service)      │        │ Tonton                        │
+ │ Katsuyu (Windows service)     │        │ Katsuyu                       │
  │  collector ──► spool/        │        │  collector ──► spool/        │
  │  (10 dtk)     segmen JSONL   │        │                              │
  │                   │          │        │                              │
@@ -141,8 +141,8 @@ Ukuran rata-rata ±110 byte/sampel. Tanpa SQLite di client: binary lebih kecil, 
 ### 4.3 Konfigurasi
 
 ```toml
-# Windows: C:\ProgramData\Tonton\client.toml
-# Linux:   /etc/tonton/client.toml
+# Windows: C:\ProgramData\Katsuyu\client.toml
+# Linux:   /etc/katsuyu/client.toml
 server_url     = "https://mon.perusahaan.local"
 interval_sec   = 10
 batch_max      = 500
@@ -156,7 +156,7 @@ proxy          = ""      # opsional, atau ikut setelan sistem
 
 ```powershell
 # Windows: satu baris, senyap, langsung jalan sebagai service
-tonton-setup.exe /S /server=https://mon.perusahaan.local /token=ENROLL-7F3K-2Q
+katsuyu-setup.exe /S /server=https://mon.perusahaan.local /token=ENROLL-7F3K-2Q
 ```
 
 ```bash
@@ -167,7 +167,7 @@ curl -fsSL https://mon.perusahaan.local/install.sh | sudo bash -s -- \
 
 Yang dilakukan installer:
 1. Cek arsitektur dan ruang disk.
-2. Salin binary ke `Program Files\Tonton` (Linux: `/usr/local/bin`).
+2. Salin binary ke `Program Files\Katsuyu` (Linux: `/usr/local/bin`).
 3. Tulis config, lalu enroll: buat keypair Ed25519, kirim public key + token.
 4. Simpan private key dengan DPAPI (Windows) atau file `0600` (Linux).
 5. Daftarkan service, jalankan, tunggu kiriman pertama.

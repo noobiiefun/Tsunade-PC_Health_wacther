@@ -1,6 +1,6 @@
 # Spesifikasi Backend — Tsunade v1
 
-**Pemilik:** Rasena (backend) · **Direview ulang:** Jojo Jontoru · **Client:** Tonton
+**Pemilik:** Rasena (backend) · **Direview ulang:** Jojo Jontoru · **Client:** Katsuyu
 **Perubahan dari draf awal:** identitas device memakai **Ed25519** (bukan shared secret + Argon2id), dan ambang status dibuat konsisten dengan UI.
 
 ---
