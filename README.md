@@ -105,7 +105,7 @@ Prinsip yang tidak boleh dilanggar saat menulis kode:
 
 | Dokumen | Isi |
 |---|---|
-| [PLAN.md](PLAN.md) | Rencana induk: arsitektur, alur offline/backfill, keamanan, instalasi, fase, uji terima |
+| [PLAN.md](docs/PLAN.md) | Rencana induk: arsitektur, alur offline/backfill, keamanan, instalasi, fase, uji terima |
 | [docs/backend-spec.md](docs/backend-spec.md) | Skema DB, kontrak API, auth Ed25519, retensi, export Excel, batas skala |
 | [docs/frontend-spec.md](docs/frontend-spec.md) | Layar, wireframe, SSE, state, performa, aksesibilitas |
 
