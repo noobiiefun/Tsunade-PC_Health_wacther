@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Database & local data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+data/
+exports/
+spool/
+
+# Node / Frontend
+node_modules/
+dist/
+.vite/
+
+# Go / Client (Katsuyu)
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
