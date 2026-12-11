@@ -84,11 +84,10 @@ Status device konsisten di semua layar:
 
 ```
 tsunade/
-  client/     Katsuyu: collector, spool, sender, installer (Go)
-  server/     Tsunade: enroll, ingest, metrics, alerts, export (FastAPI)
-  web/        Dashboard: fleet, detail, reports, settings (React + Vite)
-  docs/       Spesifikasi backend, frontend, dan rencana induk
-  deploy/     Caddyfile, systemd, installer Windows, docker-compose
+  client/     Katsuyu (Python): collector, spool SQLite WAL, system tray
+  server/     Tsunade (FastAPI): config, SQLite WAL, health/info probes
+  web/        Dashboard UI (React + Vite + TypeScript, 4 tema server)
+  docs/       Rencana induk, spesifikasi backend/frontend, panduan pengembangan
 ```
 
 Prinsip yang tidak boleh dilanggar saat menulis kode:
@@ -105,34 +104,41 @@ Prinsip yang tidak boleh dilanggar saat menulis kode:
 
 | Dokumen | Isi |
 |---|---|
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Panduan menjalankan & menguji `server/`, `client/`, dan `web/` secara lokal |
 | [PLAN.md](docs/PLAN.md) | Rencana induk: arsitektur, alur offline/backfill, keamanan, instalasi, fase, uji terima |
 | [docs/backend-spec.md](docs/backend-spec.md) | Skema DB, kontrak API, auth Ed25519, retensi, export Excel, batas skala |
 | [docs/frontend-spec.md](docs/frontend-spec.md) | Layar, wireframe, SSE, state, performa, aksesibilitas |
 
 ## Mulai mengembangkan
 
-Saat ini repo berisi rencana dan spesifikasi; kode menyusul pada M0. Prasyarat di mesin pengembang:
+Fondasi ketiga komponen (`server/`, `client/`, `web/`) sudah tersedia dan bisa dijalankan terpisah. Prasyarat:
 
-- Go 1.22+ (`winget install GoLang.Go`) hanya untuk build client; PC target tidak butuh apa pun.
-- Python 3.11+ dan Node 20+ untuk server dan web.
-
-```bash
-# target setelah M0
-git clone https://github.com/noobiiefun/Tsunade-PC_Health_wacther.git
-cd Tsunade-PC_Health_wacther
-cp .env.example .env        # isi master key + admin awal
-docker compose up -d        # server + caddy
-```
-
-Build client di Windows:
+- Python 3.11+ untuk `server/` dan `client/`
+- Node.js 20+ untuk `web/`
 
 ```powershell
-cd client
-go build -trimpath -ldflags "-s -w" -o katsuyu.exe ./cmd/katsuyu
-.\katsuyu.exe enroll --server https://health.local --token <TOKEN>
+git clone https://github.com/noobiiefun/Tsunade-PC_Health_wacther.git
+cd Tsunade-PC_Health_wacther
+
+# 1) Jalankan server Tsunade (port 8000)
+cd server
+pip install -r requirements.txt
+Copy-Item .env.example .env
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+# 2) Jalankan client Katsuyu (tray icon / tambah --headless untuk CLI)
+cd ..\client
+pip install -r requirements.txt
+Copy-Item .env.example .env
+python -m app.main
+
+# 3) Jalankan dashboard web (mode pratinjau + 4 tema)
+cd ..\web
+npm install
+npm run dev
 ```
 
-Data uji cepat (setelah server hidup): satu device, 10 sampel/menit, rentang 24 jam, lalu cek grafik dan export.
+Detail variabel `.env`, pengujian (`pytest` / `npm run build`), dan urutan integrasi ada di [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Batas yang realistis
 
@@ -152,10 +158,10 @@ Retensi default: raw 14 hari, rollup 1 menit 120 hari, rollup 5 menit 730 hari. 
 
 | Fase | Isi | Status |
 |---|---|---|
-| M0 | Repo, kontrak OpenAPI, skema DB, config contoh, `.gitignore` | sedang dikerjakan |
-| M1 | Katsuyu: collector, spool, enroll, sender | rencana |
-| M2 | Tsunade: ingest, rollup, auth, query | rencana |
-| M3 | Dashboard: fleet, detail, realtime | rencana |
+| M0 | Repo, kontrak API, pemisahan `server/` & `client/`, `.gitignore`, panduan dev | selesai |
+| M1 | Katsuyu: collector, spool SQLite WAL, system tray (integrasi sender menyusul) | fondasi siap |
+| M2 | Tsunade: health/readyz/info (enroll, ingest, rollup, auth menyusul) | fondasi siap |
+| M3 | Dashboard: fleet, alerts, export, 4 tema (mode pratinjau, koneksi API/SSE menyusul) | fondasi UI siap |
 | M4 | Alert, riwayat kejadian, settings | rencana |
 | M5 | Export Excel, retensi, backup | rencana |
 | M6 | Installer, pilot 5 PC, uji terima | rencana |

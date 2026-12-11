@@ -1,9 +1,9 @@
 # Tsunade PC Health Watcher — Rencana Induk (v2)
 
 **Nama produk:** Tsunade PC Health Watcher · **Client:** Katsuyu · **Server:** Tsunade
-**Status:** rencana siap eksekusi. Belum ada kode.
+**Status:** fondasi awal `server/`, `client/` (Python + tray Katsuyu), dan `web/` (UI pratinjau 4 tema) sudah ada di repo; integrasi API berjalan bertahap.
 **Pemilik:** Jojo Jontoru · **Backend:** Rasena · **Frontend:** Raisha
-**Dokumen:** [Spesifikasi backend](backend-spec.md) · [Spesifikasi frontend](frontend-spec.md)
+**Dokumen:** [Panduan pengembangan](DEVELOPMENT.md) · [Spesifikasi backend](backend-spec.md) · [Spesifikasi frontend](frontend-spec.md)
 
 ---
 
