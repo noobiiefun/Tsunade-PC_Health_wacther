@@ -1,10 +1,10 @@
 # Tsunade · PC Health Watcher
 
-> **Tonton memantau dari lapangan, Tsunade yang mencatat dan menyimpulkan.**
+> **Katsuyu memantau dari lapangan, Tsunade yang mencatat dan menyimpulkan.**
 
 Monitoring kesehatan PC untuk jaringan kecil: satu service ringan di setiap PC, satu server yang boleh mati kapan saja, dashboard realtime, riwayat, dan laporan Excel berisi seluruh device.
 
-Terinspirasi **Tsunade**, ninja medis di Naruto yang jarang terlihat di garis depan tetapi memegang peran paling menentukan: menjaga kondisi para ninja lain agar tetap hidup. Di proyek ini perannya diambil alih server. Sementara **Tonton**, si babi kecil yang setia mengikuti ke mana pun Tsunade pergi, jadi nama client: dia yang berkeliling "mengintip" kondisi tiap PC dari dekat, lalu melapor.
+Terinspirasi **Tsunade**, ninja medis di Naruto yang jarang terlihat di garis depan tetapi memegang peran paling menentukan: menjaga kondisi para ninja lain agar tetap hidup. Di proyek ini perannya diambil alih server. Sementara **Katsuyu**, hewan kuchiyose milik Tsunade yang bisa memecah diri menjadi banyak bagian untuk menempel, memantau, dan menyelamatkan para ninja di lapangan, jadi nama client: dia yang menyebar ke tiap PC, memantau kondisi dari dekat, lalu melapor.
 
 Nama folder repo (`Tsunade-PC_Health_wacther`) sengaja dibiarkan apa adanya. Nama produk yang dipakai di dokumen: **Tsunade PC Health Watcher**.
 
@@ -14,11 +14,11 @@ Nama folder repo (`Tsunade-PC_Health_wacther`) sengaja dibiarkan apa adanya. Nam
 
 Kebanyakan monitoring berasumsi server selalu menyala. Di jaringan kecil, asumsi itu mahal: server bisa dimatikan malam hari, PC bisa hilang jaringan berhari-hari, dan justru di saat itulah data paling dibutuhkan.
 
-Karena itu arah datanya dibalik: **server tidak pernah menghubungi PC**. Tonton yang menyimpan metrik secara lokal, lalu mengirim sendiri saat Tsunade hidup. Server mati bukan kegagalan, hanya jeda.
+Karena itu arah datanya dibalik: **server tidak pernah menghubungi PC**. Katsuyu yang menyimpan metrik secara lokal, lalu mengirim sendiri saat Tsunade hidup. Server mati bukan kegagalan, hanya jeda.
 
 | Masalah | Jawaban |
 |---|---|
-| Server mati semalaman | Tonton menyimpan sampel di spool lokal (7 hari / 100 ribu sampel) dan mengirim saat server kembali |
+| Server mati semalaman | Katsuyu menyimpan sampel di spool lokal (7 hari / 100 ribu sampel) dan mengirim saat server kembali |
 | Kiriman dobel setelah reconnect | Unik per `(device_id, seq)` dan `(device_id, ts)`, `INSERT ... ON CONFLICT DO NOTHING` |
 | Data telat bercampur data baru | UI menandai jendela **backfill** dan membedakan garis live vs historis |
 | PC di jaringan berbeda | Cukup HTTPS keluar; tanpa port masuk, tanpa VPN wajib |
@@ -27,7 +27,7 @@ Karena itu arah datanya dibalik: **server tidak pernah menghubungi PC**. Tonton 
 ```mermaid
 flowchart LR
   subgraph PC["PC pengguna"]
-    C["Tonton (service)"] --> S["Spool lokal<br/>7 hari / 100k sampel"]
+    C["Katsuyu (service)"] --> S["Spool lokal<br/>7 hari / 100k sampel"]
   end
   S -- "batch + tanda tangan<br/>saat server hidup" --> A["Tsunade API"]
   A --> D[("SQLite WAL<br/>raw → 1m → 5m")]
@@ -40,7 +40,7 @@ flowchart LR
 
 ## Dua pemeran
 
-### Tonton · client
+### Katsuyu · client
 
 Service kecil di tiap PC (Windows service / systemd), satu binary Go tanpa runtime tambahan.
 
@@ -84,7 +84,7 @@ Status device konsisten di semua layar:
 
 ```
 tsunade/
-  client/     Tonton: collector, spool, sender, installer (Go)
+  client/     Katsuyu: collector, spool, sender, installer (Go)
   server/     Tsunade: enroll, ingest, metrics, alerts, export (FastAPI)
   web/        Dashboard: fleet, detail, reports, settings (React + Vite)
   docs/       Spesifikasi backend, frontend, dan rencana induk
@@ -128,8 +128,8 @@ Build client di Windows:
 
 ```powershell
 cd client
-go build -trimpath -ldflags "-s -w" -o tonton.exe ./cmd/tonton
-.\tonton.exe enroll --server https://health.local --token <TOKEN>
+go build -trimpath -ldflags "-s -w" -o katsuyu.exe ./cmd/katsuyu
+.\katsuyu.exe enroll --server https://health.local --token <TOKEN>
 ```
 
 Data uji cepat (setelah server hidup): satu device, 10 sampel/menit, rentang 24 jam, lalu cek grafik dan export.
@@ -153,7 +153,7 @@ Retensi default: raw 14 hari, rollup 1 menit 120 hari, rollup 5 menit 730 hari. 
 | Fase | Isi | Status |
 |---|---|---|
 | M0 | Repo, kontrak OpenAPI, skema DB, config contoh, `.gitignore` | sedang dikerjakan |
-| M1 | Tonton: collector, spool, enroll, sender | rencana |
+| M1 | Katsuyu: collector, spool, enroll, sender | rencana |
 | M2 | Tsunade: ingest, rollup, auth, query | rencana |
 | M3 | Dashboard: fleet, detail, realtime | rencana |
 | M4 | Alert, riwayat kejadian, settings | rencana |
