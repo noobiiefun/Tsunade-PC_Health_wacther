@@ -35,6 +35,39 @@ def init_db(db_path: str | None = None) -> None:
         conn.execute(
             "INSERT OR IGNORE INTO schema_meta (key, value) VALUES ('schema_version', '1');"
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS devices (
+                id TEXT PRIMARY KEY,
+                hostname TEXT NOT NULL UNIQUE,
+                os_name TEXT NOT NULL DEFAULT '',
+                ip TEXT NOT NULL DEFAULT '',
+                group_name TEXT NOT NULL DEFAULT 'Umum',
+                agent_version TEXT NOT NULL DEFAULT '0.1.0',
+                last_seen_at INTEGER,
+                cpu_pct REAL,
+                mem_pct REAL,
+                disk_pct REAL,
+                temp_c REAL,
+                uptime_s INTEGER,
+                mem_used_mb INTEGER,
+                disk_free_gb REAL,
+                proc_count INTEGER
+            );
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS metrics (
+                device_id TEXT NOT NULL,
+                ts INTEGER NOT NULL,
+                cpu_pct REAL,
+                mem_pct REAL,
+                disk_pct REAL,
+                PRIMARY KEY (device_id, ts)
+            ) WITHOUT ROWID;
+            """
+        )
         conn.commit()
     finally:
         conn.close()

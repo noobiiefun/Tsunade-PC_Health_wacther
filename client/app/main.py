@@ -1,11 +1,13 @@
 """Entrypoint for Katsuyu background agent + system tray."""
 
 import argparse
+import socket
 import threading
 import time
 
 from app.collector import collect_metrics
 from app.config import settings
+from app.sender import flush_spool
 from app.spool import LocalSpool
 from app.tray import run_tray
 
@@ -25,6 +27,7 @@ def main() -> None:
             if not paused["value"]:
                 sample = collect_metrics()
                 spool.push(sample)
+                flush_spool(spool, socket.gethostname())
                 last_sample["text"] = (
                     f"CPU {sample['cpu_pct']}% | RAM {sample['mem_pct']}% | Disk {sample['disk_pct']}%"
                 )

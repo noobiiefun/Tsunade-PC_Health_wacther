@@ -1,5 +1,6 @@
 """System health metrics collector for Katsuyu."""
 
+import sys
 import time
 from typing import Any
 
@@ -9,7 +10,8 @@ import psutil
 def collect_metrics() -> dict[str, Any]:
     """Sample current PC health metrics in UTC epoch seconds."""
     mem = psutil.virtual_memory()
-    disk = psutil.disk_usage("/")
+    disk_root = "C:\\" if sys.platform == "win32" else "/"
+    disk = psutil.disk_usage(disk_root)
     boot_time = psutil.boot_time()
     now = int(time.time())
 

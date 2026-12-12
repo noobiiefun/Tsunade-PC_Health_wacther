@@ -19,6 +19,31 @@ def test_readyz() -> None:
         assert res.json() == {"status": "ready"}
 
 
+def test_ingest_then_fleet() -> None:
+    with TestClient(app) as client:
+        res = client.post(
+            "/api/v1/ingest",
+            json={
+                "hostname": "PC-UJI",
+                "samples": [
+                    {
+                        "seq": 3,
+                        "ts": 1_700_000_000,
+                        "cpu_pct": 11.0,
+                        "mem_pct": 40.0,
+                        "disk_pct": 55.0,
+                    }
+                ],
+            },
+        )
+        assert res.status_code == 200
+        assert res.json()["ack_seq"] == 3
+        fleet = client.get("/api/v1/fleet")
+        assert fleet.status_code == 200
+        names = [d["hostname"] for d in fleet.json()["devices"]]
+        assert "PC-UJI" in names
+
+
 def test_api_v1_info() -> None:
     with TestClient(app) as client:
         res = client.get("/api/v1/info")

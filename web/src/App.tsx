@@ -11,9 +11,16 @@ import {
   Server,
   X,
 } from 'lucide-react';
-import { MOCK_ALERTS, MOCK_DEVICES, DeviceItem, DeviceStatus } from './data/mockFleet';
+import {
+  MOCK_ALERTS,
+  MOCK_DEVICES,
+  AlertItem,
+  DeviceItem,
+  DeviceStatus,
+} from './data/mockFleet';
 import { THEMES, ThemeId } from './themes';
 import { DetailChart, Sparkline } from './components/MiniChart';
+import { checkServer, ServerLink } from './api';
 
 type TabId = 'fleet' | 'alerts' | 'export' | 'settings';
 
@@ -35,24 +42,66 @@ export function App() {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | DeviceStatus>('all');
   const [selectedDevice, setSelectedDevice] = useState<DeviceItem | null>(null);
+  const [devices, setDevices] = useState<DeviceItem[]>(MOCK_DEVICES);
+  const [alerts, setAlerts] = useState<AlertItem[]>(MOCK_ALERTS);
+  const [live, setLive] = useState(false);
+
+  useEffect(() => {
+    let stop = false;
+    const load = async () => {
+      try {
+        const res = await fetch('/api/v1/fleet');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (stop) return;
+        setDevices(data.devices ?? []);
+        setAlerts(data.alerts ?? []);
+        setLive(true);
+      } catch {
+        if (!stop) setLive(false);
+      }
+    };
+    load();
+    const timer = window.setInterval(load, 10000);
+    return () => {
+      stop = true;
+      window.clearInterval(timer);
+    };
+  }, []);
+  const [server, setServer] = useState<ServerLink>({ state: 'checking' });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('tsunade-theme', theme);
   }, [theme]);
 
-  const counts = useMemo(() => {
-    return {
-      total: MOCK_DEVICES.length,
-      online: MOCK_DEVICES.filter((d) => d.status === 'online').length,
-      stale: MOCK_DEVICES.filter((d) => d.status === 'stale').length,
-      offline: MOCK_DEVICES.filter((d) => d.status === 'offline').length,
+  useEffect(() => {
+    let stop = false;
+    const tick = () => {
+      checkServer().then((next) => {
+        if (!stop) setServer(next);
+      });
+    };
+    tick();
+    const id = window.setInterval(tick, 10000);
+    return () => {
+      stop = true;
+      window.clearInterval(id);
     };
   }, []);
 
+  const counts = useMemo(() => {
+    return {
+      total: devices.length,
+      online: devices.filter((d) => d.status === 'online').length,
+      stale: devices.filter((d) => d.status === 'stale').length,
+      offline: devices.filter((d) => d.status === 'offline').length,
+    };
+  }, [devices]);
+
   const filteredDevices = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return MOCK_DEVICES.filter((d) => {
+    return devices.filter((d) => {
       if (statusFilter !== 'all' && d.status !== statusFilter) return false;
       if (!q) return true;
       return (
@@ -61,7 +110,7 @@ export function App() {
         d.ip.toLowerCase().includes(q)
       );
     });
-  }, [query, statusFilter]);
+  }, [devices, query, statusFilter]);
 
   const cycleTheme = () => {
     const idx = THEMES.findIndex((t) => t.id === theme);
@@ -112,7 +161,11 @@ export function App() {
                 Tsunade · PC Health Watcher
               </div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                Server Dashboard · Mode Pratinjau (belum terhubung backend)
+                {server.state === 'up'
+                  ? `Terhubung ke ${server.service} ${server.version} · ${server.env}${server.ready ? '' : ' · database belum siap'}`
+                  : server.state === 'checking'
+                    ? 'Mengecek server Tsunade…'
+                    : 'Server belum jalan · daftar PC masih contoh'}
               </div>
             </div>
           </div>
@@ -121,7 +174,7 @@ export function App() {
             {(
               [
                 ['fleet', 'Fleet', Monitor],
-                ['alerts', `Alerts (${MOCK_ALERTS.length})`, Bell],
+                ['alerts', `Alerts (${alerts.length})`, Bell],
                 ['export', 'Export', Download],
                 ['settings', 'Tema & Server', Palette],
               ] as const
@@ -249,8 +302,8 @@ export function App() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <AlertTriangle size={16} color="var(--stale)" />
                 <span>
-                  <strong>{MOCK_ALERTS.length} perhatian aktif:</strong> WS-DESIGN-02 disk 91%,
-                  WS-GUDANG-02 offline 2 jam.
+                  <strong>{alerts.length} perhatian aktif.</strong>{' '}
+                  {alerts[0] ? `${alerts[0].hostname}: ${alerts[0].message}` : 'Tidak ada kejadian.'}
                 </span>
               </div>
               <button
@@ -456,9 +509,11 @@ export function App() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 style={{ margin: 0, fontSize: 18 }}>Riwayat Kejadian & Alerts</h2>
             <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>
-              Menampilkan kejadian aktif dari Katsuyu client (data contoh).
+              {live
+                ? 'Kejadian dari data yang Katsuyu kirim ke Tsunade.'
+                : 'Server belum hidup, daftar ini kosong.'}
             </p>
-            {MOCK_ALERTS.map((a) => (
+            {alerts.map((a) => (
               <div
                 key={a.id}
                 style={{
@@ -663,8 +718,17 @@ export function App() {
                 Info Server Tsunade
               </div>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>
-                Status koneksi: <strong>Belum terhubung</strong> (menggunakan data contoh lokal).
-                Zona waktu tampilan: <strong>WIB (UTC+7)</strong>.
+                Status koneksi:{' '}
+                <strong>
+                  {server.state === 'up'
+                    ? `Hidup (${server.service} ${server.version}, ${server.env})`
+                    : server.state === 'checking'
+                      ? 'Sedang dicek'
+                      : 'Belum terjangkau'}
+                </strong>
+                . Daftar PC diambil dari `/api/v1/fleet` saat Katsuyu mengirim sampel. Zona waktu tampilan:{' '}
+                <strong>WIB (UTC+7)</strong>.
+                {server.state === 'down' ? ` ${server.detail}` : ''}
               </div>
             </div>
           </div>
